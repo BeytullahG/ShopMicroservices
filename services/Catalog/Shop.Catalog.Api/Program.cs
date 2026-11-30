@@ -13,29 +13,22 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Shop.Shared.Constants;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.FileProviders;
+using Shop.Catalog.Api.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("Catalog")
     ?? throw new InvalidOperationException("Connection string Catalog not found");
 
-builder.Services.AddDbContext<CatalogDbContext>(options => options.UseNpgsql(connectionString));
 
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
-builder.Services.AddScoped<ICatalogReadService, CatalogReadService>();
 
-builder.Services.AddAutoMapper(
-    cfg => cfg.LicenseKey = builder.Configuration["AutoMapper:LicenseKey"],
-    typeof(Program));
-builder.Services.AddValidatorsFromAssemblyContaining<Program>();
-
-var jwt = 
+var jwt =
     builder.Configuration
         .GetSection(JwtValidationOptions.SectionName)
         .Get<JwtValidationOptions>()
         ?? throw new InvalidOperationException("Configuration section Jwt no found");
-
 Validator.ValidateObject(jwt, new ValidationContext(jwt), validateAllProperties: true);
 
 var rsa = RSA.Create();
@@ -62,6 +55,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
+builder.Services.AddOptions<ImageStorageOptions>()
+    .Bind(builder.Configuration.GetSection(ImageStorageOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+
 var redisConnection = builder.Configuration.GetConnectionString("Redis")
     ?? throw new InvalidOperationException("Connection string 'Redis' not found");
 builder.Services.AddStackExchangeRedisCache(options =>
@@ -71,12 +70,26 @@ builder.Services.AddStackExchangeRedisCache(options =>
 });
 builder.Services.AddSingleton<ICatalogCache, CatalogCache>();
 
+builder.Services.AddAutoMapper(
+    cfg => cfg.LicenseKey = builder.Configuration["AutoMapper:LicenseKey"],
+    typeof(Program));
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+
+
+builder.Services.AddScoped<ICatalogReadService, CatalogReadService>();
+builder.Services.AddScoped<ICategoryWriteService, CategoryWriteService>();
+builder.Services.AddScoped<IProductWtiteService, ProductWriteService>();
+builder.Services.AddScoped<IProductImageService, ProductImageService>();
+
+
+builder.Services.AddDbContext<CatalogDbContext>(options => options.UseNpgsql(connectionString));
+
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+
 
 var app = builder.Build();
 await app.SeedCatalogAsync();
-
-app.UseAuthentication();
-app.UseAuthorization();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -84,7 +97,18 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+var imageOptions = app.Services.GetRequiredService<IOptions<ImageStorageOptions>>().Value;
+var imagesRoot = Path.GetFullPath(imageOptions.RootPath, app.Environment.ContentRootPath);
+Directory.CreateDirectory(imagesRoot);
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(imagesRoot),
+    RequestPath = ImagePaths.RequestPath,
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable"
+});
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

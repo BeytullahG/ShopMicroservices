@@ -10,7 +10,6 @@ Content-Type: application/json
 }
 
 ### Вход: верный пароль
-# @name login
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -75,9 +74,6 @@ Content-Type: application/json
 ### Admin ping без токена
 GET {{baseUrl}}/auth/admin-ping
 
-### Admin ping покупатель 
-GET {{baseUrl}}/auth/admin-ping
-Authorization: Bearer {{login.response.body.accessToken}}
 
 ### Admin ping: админ
 GET {{baseUrl}}/auth/admin-ping

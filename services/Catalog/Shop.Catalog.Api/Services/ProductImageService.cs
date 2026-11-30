@@ -21,13 +21,13 @@ public interface IProductImageService
     Task<Result> DeleteAsync(Guid productId, Guid imageId, CancellationToken ct);
 }
 
-public class ProductImageService
+public class ProductImageService 
 (
     CatalogDbContext db,
     ICatalogCache cache,
     IOptions<ImageStorageOptions> options,
     IWebHostEnvironment env,
-    ILogger<ProductImageService> logger)
+    ILogger<ProductImageService> logger) : IProductImageService
 {
     private const int MaxDimension = 10_000;
     

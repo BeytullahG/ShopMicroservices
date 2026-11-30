@@ -1,0 +1,16 @@
+@gatewayUrl = http://localhost:5239
+
+### catalog через gateway - ожидаем 200 и список категорий
+GET {{gatewayUrl}}/api/catalog/categories
+
+### identity через gateway - ожидаем 401
+GET {{gatewayUrl}}/api/identity/auth/me
+
+### Вход через gateway с данными тестового пользователя
+POST {{gatewayUrl}}/api/identity/auth/login
+Content-Type: application/json
+
+{
+  "email": "ivan2@mail.ru",
+  "password": "12345678b"
+}

@@ -39,7 +39,7 @@ public class ProductsController(
         return Ok(await readService.GetProductsAsync(query, ct));
     }
 
-    [HttpGet("{slug}")]
+    [HttpGet("{slug}", Name = "GetProductBySlug")]
     public async Task<IActionResult> GetBySlug(string slug, CancellationToken ct)
     {
         var product = await readService.GetProductBySlugAsync(slug, ct);
@@ -59,7 +59,7 @@ public class ProductsController(
         var result = await writeService.CreateAsync(request, ct);
 
         return result.IsSuccess
-            ? CreatedAtAction(nameof(GetBySlug), new {slug = result.Value!.Slug})
+            ? CreatedAtRoute("GetProductBySlug", new {slug = result.Value!.Slug}, result.Value)
             : this.ToProblem(result.Error); 
     }
 
