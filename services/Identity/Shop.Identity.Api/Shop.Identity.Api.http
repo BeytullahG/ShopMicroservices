@@ -62,7 +62,6 @@ Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJzaG9wIiwia
 GET {{baseUrl}}/auth/me
 
 ### admin login
-# @name adminLogin
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -77,5 +76,5 @@ GET {{baseUrl}}/auth/admin-ping
 
 ### Admin ping: админ
 GET {{baseUrl}}/auth/admin-ping
-Authorization: Bearer {{adminLogin.response.body.accessToken}}
+Authorization: Bearer 
 
