@@ -3,6 +3,64 @@ networks:
     driver: bridge
 
 services:
+  identity:
+    build:
+      context: .
+      dockerfile: services/Identity/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Identity: "Host:postgres;Database=idenity_db;UserName=${POSTGRES_USER};PASSWORD=${POSTGRES_PASSWORD}"
+      Jwt__PrivateKey: "${JWT_PRIVATE_KEY:?set JWT_PRIVATE_KEY}"
+      Jwt__AdminEmail: "${ADMIN_EMAIL:?set ADMIN_EMAIL}"
+      Seed_AdminPassword: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - shop-net
+
+  catalog:
+    build:
+      context: .
+      dockerfile: services/Catalog/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Catalog: "Host:postgres;Database=catalog_db;UserName=${POSTGRES_USER};PASSWORD=${POSTGRES_PASSWORD}"
+      ConnectionStrings__Redis: "redis:6379"
+      Jwt__PrivateKey: "${JWT_PRIVATE_KEY:?set JWT_PRIVATE_KEY}"
+      Jwt__AdminEmail: "${ADMIN_EMAIL:?set ADMIN_EMAIL}"
+      Seed_AdminPassword: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - shop-net
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      Jwt__PublicKeyPath: /keys/public.pem
+      ReverseProxy__Clusters__identity__Dectinations__identity-api__Adress: http://identity:8080/
+      ReverseProxy__Clusters__catalog__Dectinations__catalog-api__Adress: http://catalog:8080/
+    volumes:
+      - ./public.pem:/keys/public.pem:ro
+    ports:
+      - "127.0.0.1:5239:8080"
+    depends_on:
+      - identity
+      - catalog
+    networks:
+      - shop-net
+
+
   postgres:
     image: postgres:17-alpine
     container_name: shop-postgres
@@ -78,3 +136,4 @@ volumes:
   pgdata:
   redisdata:
   rabbitdata:
+  catalog_images:
