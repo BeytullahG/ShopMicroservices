@@ -10,10 +10,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
-      ConnectionStrings__Identity: "Host:postgres;Database=idenity_db;UserName=${POSTGRES_USER};PASSWORD=${POSTGRES_PASSWORD}"
+      ConnectionStrings__Identity: "Host=postgres;Database=identity_db;UserName=${POSTGRES_USER};PASSWORD=${POSTGRES_PASSWORD}"
       Jwt__PrivateKey: "${JWT_PRIVATE_KEY:?set JWT_PRIVATE_KEY}"
-      Jwt__AdminEmail: "${ADMIN_EMAIL:?set ADMIN_EMAIL}"
-      Seed_AdminPassword: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD}"
+      Seed__AdminEmail: "${ADMIN_EMAIL:?set ADMIN_EMAIL}"
+      Seed__AdminPassword: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -24,14 +24,17 @@ services:
     build:
       context: .
       dockerfile: services/Catalog/Dockerfile
+      secrets:
+        - sixlabors_license
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
-      ConnectionStrings__Catalog: "Host:postgres;Database=catalog_db;UserName=${POSTGRES_USER};PASSWORD=${POSTGRES_PASSWORD}"
+      ConnectionStrings__Catalog: "Host=postgres;Database=catalog_db;UserName=${POSTGRES_USER};PASSWORD=${POSTGRES_PASSWORD}"
       ConnectionStrings__Redis: "redis:6379"
-      Jwt__PrivateKey: "${JWT_PRIVATE_KEY:?set JWT_PRIVATE_KEY}"
-      Jwt__AdminEmail: "${ADMIN_EMAIL:?set ADMIN_EMAIL}"
-      Seed_AdminPassword: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD}"
+      Jwt__PublicKeyPath: /keys/public.pem
+    volumes:
+      - ./public.pem:/keys/public.pem:ro
+      - catalog_images:/app/storage/images
     depends_on:
       postgres:
         condition: service_healthy
@@ -39,6 +42,7 @@ services:
         condition: service_healthy
     networks:
       - shop-net
+    
 
   gateway:
     build:
@@ -48,8 +52,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
       Jwt__PublicKeyPath: /keys/public.pem
-      ReverseProxy__Clusters__identity__Dectinations__identity-api__Adress: http://identity:8080/
-      ReverseProxy__Clusters__catalog__Dectinations__catalog-api__Adress: http://catalog:8080/
+      ReverseProxy__Clusters__identity__Destinations__identity-api__Address: http://identity:8080/
+      ReverseProxy__Clusters__catalog__Destinations__catalog-api__Address: http://catalog:8080/
     volumes:
       - ./public.pem:/keys/public.pem:ro
     ports:
@@ -137,3 +141,7 @@ volumes:
   redisdata:
   rabbitdata:
   catalog_images:
+
+secrets:
+  sixlabors_license:
+    file: ../sixlabors.lic

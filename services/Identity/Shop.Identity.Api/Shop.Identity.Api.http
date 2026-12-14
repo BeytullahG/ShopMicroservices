@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:5183
+@baseUrl = http://localhost:5239/api/identity
 
 ### Регистрация
 POST {{baseUrl}}/auth/register

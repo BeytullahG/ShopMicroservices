@@ -93,6 +93,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 var app = builder.Build();
+if(builder.Configuration["APPLY_MIGRATIONS"] == "1")
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    return;
+}
 await app.SeedIdentityAsync();
 
 // Configure the HTTP request pipeline.
@@ -100,6 +107,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapGet("/health", () => Results.Ok(new { status = "up" }));
 
 app.UseForwardedHeaders();
 

@@ -16,6 +16,7 @@ using Shop.Shared.Constants;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.FileProviders;
 using Shop.Catalog.Api.Common;
+using System.Security.Cryptography.X509Certificates;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -89,6 +90,13 @@ builder.Services.AddOpenApi();
 
 
 var app = builder.Build();
+if (builder.Configuration["APPLY_MIGRATIONS"] == "1")
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+    await db.Database.MigrateAsync();
+    return;
+}
 await app.SeedCatalogAsync();
 
 // Configure the HTTP request pipeline.
@@ -107,6 +115,8 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = ImagePaths.RequestPath,
     OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable"
 });
+
+app.MapGet("/health", () => Results.Ok(new { status = "up" }));
 
 app.UseAuthentication();
 app.UseAuthorization();

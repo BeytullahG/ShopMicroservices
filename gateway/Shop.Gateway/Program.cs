@@ -1,9 +1,9 @@
-using System.Security.AccessControl;
+using System.ComponentModel.DataAnnotations;
+using System.Net;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,7 +44,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddCors(options => options.AddPolicy("vite", policy => policy
-    .WithOrigins("https://localhost:5173")
+    .WithOrigins("http://localhost:5173")
     .AllowAnyMethod()
     .AllowAnyHeader()
     .AllowCredentials()
@@ -69,7 +69,15 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddRequestTimeouts();
 
+builder.Services.AddHttpClient("health", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(2);
+});
+
 var app = builder.Build();
+
+app.MapGet("/health", GetHealthAsync);
+
 
 app.UseRouting();
 app.UseCors();
@@ -81,3 +89,43 @@ app.UseAuthorization();
 app.MapReverseProxy();
 
 app.Run();
+static async Task<IResult> GetHealthAsync(IHttpClientFactory factory, IConfiguration config, CancellationToken ct)
+{
+    using var client = factory.CreateClient("health");
+    bool identityUp = await IsServiceUpAsync(client, config, "identity", ct);
+    bool catalogUp = await IsServiceUpAsync(client, config, "catalog", ct);
+
+    int statusCode = 503;
+    if(identityUp && catalogUp)
+    {
+        statusCode = 200;
+    }
+    return Results.Json(
+        new {identity = identityUp, catalog = catalogUp}, 
+        statusCode: statusCode
+    );
+}
+
+static async Task<bool> IsServiceUpAsync(HttpClient client, IConfiguration config, string serviceName, CancellationToken ct)
+{
+    var address = config[$"ReverseProxy:Clusters:{serviceName}:Destinations:{serviceName}-api:Address"];
+    
+    if(!Uri.TryCreate(address, UriKind.Absolute, out var baseUri))
+    {
+        return false;
+    }
+
+    try
+    {
+        using var response = await client.GetAsync(new Uri(baseUri, "health"), ct);
+        return response.IsSuccessStatusCode;
+    }
+    catch(HttpRequestException)
+    {
+        return false;
+    }
+    catch(OperationCanceledException) when (!ct.IsCancellationRequested)
+    {
+        return false;
+    }
+}
