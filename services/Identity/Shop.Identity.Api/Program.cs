@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.HttpOverrides;
 
 using Shop.Identity.Api.Data;
 using Shop.Identity.Api.Data.Seed;
@@ -85,17 +86,31 @@ builder.Services
     .AddSignInManager();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+});
+
 var app = builder.Build();
+if(builder.Configuration["APPLY_MIGRATIONS"] == "1")
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    return;
+}
 await app.SeedIdentityAsync();
-
-
-
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapGet("/health", () => Results.Ok(new { status = "up" }));
+
+app.UseForwardedHeaders();
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,6 +1,72 @@
-@Shop.Catalog.Api_HostAddress = http://localhost:5086
+@baseUrl = http://localhost:5086
+@adminToken = your-access-admin-token
+//product id от iphone-14-pro
+@productId = 01a20ed4-5b79-70a3-b4a9-f5fe8bcbaabf 
 
-GET {{Shop.Catalog.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### дерево категорий
+GET {{baseUrl}}/categories
 
-###
+### товары. Первая страница
+GET {{baseUrl}}/products
+
+### товары. Фильтры и сортировка
+GET {{baseUrl}}/products?category=smartphones - 2&minPrice=10000&maxPrice=100000&inStock=true&sort=PriceAsc&page=1&pageSize=10
+
+### товары: ошибка валидации
+GET {{baseUrl}}/products?minPrice=500&maxPrice=100
+
+### карточка товара
+GET {{baseUrl}}/products/iphone-16-pro
+
+### карточка не найдена (404)
+GET {{baseUrl}}/products/net-takogo-tovara
+
+### создание товара без токена (401)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{ "name": "Test", "description": "", "price": 100, "stock": 1, "categoryId": "01a20eca-5667-7ebe-9780-858211e744e1" }
+
+### создание категории админом 
+POST {{baseUrl}}/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Desctops",
+  "parentId": null
+}
+
+### создание товара (админ)
+POST {{baseUrl}}/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "name": "iphone 16 pro", "description": "б/у состояние отличное", "price": 75000, "stock": 15, "categoryId": "01a20ec9-fb61-755c-b473-887f34a46b03" }
+
+
+### изменение товара (админ)
+PUT {{baseUrl}}/products/{{productId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "name": "Xiaomi Redmi Note 14 Pro", "description": "Обновлено", "price": 27990, "stock": 10, "categoryId": "01a205a8-745c-7c73-a5ea-5ab3fcac6933", "isActive": true }
+
+
+### снять с продажи (админ)
+DELETE {{baseUrl}}/products/{{productId}}
+Authorization: Bearer {{adminToken}}
+
+
+### Загрузка картинки 
+POST {{baseUrl}}/products/{{productId}}/images
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="photo.jpg"
+Content-Type: image/jpeg
+
+< /Users/bejtullahgadzimirzoev/Desktop/iphone-14-pro.jpg
+--boundary--
+
