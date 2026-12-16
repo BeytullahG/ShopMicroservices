@@ -173,7 +173,7 @@ public class ProductImageService
         header.StartsWith(JpegMagic)
         || header.StartsWith(PngMagic)
         || (header.Length >= 12
-            && header[..4].SequenceEqual("Riff"u8)
+            && header[..4].SequenceEqual("RIFF"u8)
             && header[8..12].SequenceEqual("WEBP"u8));
     
     private void DeleteFiles(string fileName)
@@ -194,9 +194,9 @@ public class ProductImageService
     private static ProductImageDto ToDto(ProductImage i) => new()
     {
         Id = i.Id,
-        SmallUrl = $"{ImagePaths.RequestPath}/{i.FileName}/{ImagePaths.Small}",
-        MediumUrl = $"{ImagePaths.RequestPath}/{i.FileName}/{ImagePaths.Medium}",
-        LargeUrl = $"{ImagePaths.RequestPath}/{i.FileName}/{ImagePaths.Large}",
+        SmallUrl = $"{ImagePaths.RequestPath}/{i.FileName}{ImagePaths.Small}",
+        MediumUrl = $"{ImagePaths.RequestPath}/{i.FileName}{ImagePaths.Medium}",
+        LargeUrl = $"{ImagePaths.RequestPath}/{i.FileName}{ImagePaths.Large}",
     };
 
 }

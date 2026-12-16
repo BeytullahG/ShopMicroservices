@@ -1,0 +1,164 @@
+.inventory {
+  max-width: 1100px;
+  margin: 1.5rem auto 4rem;
+  color: #1b303a;
+}
+.inventory h1 {
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  margin-bottom: 1.5rem;
+}
+.inventory fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.inventory nav,
+.stock-actions,
+.stock-photos {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.inventory nav {
+  border-bottom: 3px solid #305d68;
+  gap: 0.25rem;
+}
+.inventory nav button {
+  padding: 0.7rem 1.4rem;
+  background: #edf3f3;
+  border-radius: 10px 10px 0 0;
+}
+.inventory nav button[aria-pressed="true"] {
+  background: #305d68;
+  color: white;
+}
+.stockroom {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr);
+  align-items: start;
+}
+.stockroom aside {
+  padding: 1.4rem 1rem;
+  background: #eff5f5;
+  min-width: 0;
+}
+.stockroom .stock-search {
+  margin: 1rem 0 0.6rem;
+  font-weight: 600;
+}
+.stockroom .stock-search input {
+  font-weight: 400;
+}
+.stock-list {
+  max-height: min(60vh, 36rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  border-block: 1px solid #cbd9db;
+}
+.stock-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.stock-empty {
+  padding: 0.75rem 0;
+}
+.stockroom li button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 0.65rem;
+  padding: 10px;
+  border-bottom: 1px solid #cbd9db;
+  overflow-wrap: anywhere;
+}
+.stockroom li button[aria-pressed="true"] {
+  background: #d2e6e5;
+  box-shadow: inset 3px 0 #305d68;
+}
+.stockroom li small {
+  flex-shrink: 0;
+}
+.stockroom article {
+  padding: 1.4rem clamp(1rem, 3vw, 2.5rem);
+  min-width: 0;
+}
+.stockroom h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.stockroom form,
+.stockroom label {
+  display: grid;
+  gap: 0.4rem;
+}
+.stockroom form {
+  gap: 1rem;
+}
+.stockroom input:not([type="checkbox"]),
+.stockroom select,
+.stockroom textarea {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #aebfc2;
+  padding: 0.65rem;
+  border-radius: 6px;
+  color: #1b303a;
+}
+.stock-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.stockroom .stock-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.stock-danger,
+.stock-photos button {
+  color: #963f35;
+  text-decoration: underline;
+}
+.stockroom h3 {
+  margin: 1.4rem 0 0.75rem;
+  font-weight: 700;
+}
+.stock-photos img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+.stock-photos {
+  margin-bottom: 1rem;
+}
+.inventory button:disabled {
+  opacity: 0.55;
+}
+.inventory [role="alert"] {
+  color: #963f35;
+}
+@media (max-width: 700px) {
+  .stockroom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stock-list {
+    max-height: min(40vh, 17rem);
+  }
+  .stockroom article {
+    padding-inline: 0;
+  }
+}
+
+.stock-subcategory {
+  margin-bottom: 1rem;
+}

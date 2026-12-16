@@ -1,0 +1,410 @@
+.polka-store {
+  --canvas: #f5f6f8;
+  --ink: #20242c;
+  --muted: #505968;
+  --line: #dce1e8;
+  --blue: #294ebb;
+  --blue-dark: #203f98;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+.polka-store .site-header {
+  background: #fff;
+}
+.polka-store .site-header .header-inner {
+  min-height: 66px;
+}
+.polka-store .header-nav {
+  font-weight: 600;
+}
+.polka-store .brand-mark {
+  border-radius: 12px;
+}
+.polka-store .primary {
+  border-radius: 999px;
+  padding-inline: 1.15rem;
+}
+
+.store-home h2,
+.store-catalog h1 {
+  letter-spacing: -0.045em;
+}
+.store-home h2 {
+  font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+}
+.store-hero {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  min-height: 380px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: #e5e9f1;
+}
+.store-hero-copy {
+  z-index: 1;
+  align-self: center;
+  padding: clamp(26px, 4vw, 56px);
+}
+.store-hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.85rem, 5.3vw, 5rem);
+  text-wrap: balance;
+  font-weight: 760;
+  letter-spacing: -0.065em;
+  line-height: 0.98;
+}
+.store-hero p {
+  max-width: 30ch;
+  margin: 20px 0 25px;
+  color: #414c60;
+  font-size: clamp(1rem, 1.55vw, 1.24rem);
+  line-height: 1.45;
+}
+.store-hero > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 440px;
+  object-fit: cover;
+}
+.store-departments,
+.store-featured {
+  margin-top: clamp(38px, 6vw, 75px);
+}
+.store-department-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.store-department {
+  --department-background: #e9edf3;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 160px;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--department-background);
+  font-weight: 750;
+  font-size: clamp(1rem, 1.63vw, 1.36rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.store-department--pc {
+  --department-background: #e5e9f1;
+}
+.store-department--iphone {
+  --department-background: #e6edf9;
+}
+.store-department--xiaomi {
+  --department-background: #ebf0f3;
+}
+.store-department:hover {
+  border-color: #99b1e6;
+  color: var(--blue-dark);
+}
+.store-department > span:first-child {
+  z-index: 1;
+  max-width: 66%;
+  overflow-wrap: anywhere;
+}
+.store-department .photo {
+  position: absolute;
+  inset: auto -3% -13% auto;
+  width: 65%;
+  max-height: 112%;
+  aspect-ratio: 1;
+  border-radius: 0;
+  background: transparent;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.store-department-arrow {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 90%);
+  color: var(--blue-dark);
+}
+.store-department-arrow svg {
+  width: 19px;
+  height: 19px;
+}
+
+.store-shelf-heading {
+  gap: 18px;
+  align-items: end;
+}
+.store-shelf-heading .text-link {
+  margin-top: 8px;
+  min-height: 36px;
+}
+.store-shelf-controls {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.store-shelf-controls .icon-button {
+  border-radius: 50%;
+}
+.store-shelf-controls .icon-button:disabled {
+  cursor: default;
+  opacity: 0.44;
+}
+.store-shelf {
+  margin: 0 -4px;
+  padding: 5px 4px 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-color: #b0bbcc transparent;
+  scrollbar-width: thin;
+}
+.store-shelf .product-grid {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(245px, 27%);
+  gap: 14px;
+}
+.store-shelf .product-card {
+  scroll-snap-align: start;
+}
+.polka-store .product-card {
+  border-radius: 18px;
+}
+.polka-store .product-card:hover {
+  border-color: #99b1e6;
+}
+.polka-store .product-card h3 a::after {
+  border-radius: 18px;
+}
+.polka-store .product-card .photo {
+  margin: 8px 8px 0;
+  border-radius: 12px;
+  background: #edf0f2;
+}
+.polka-store .product-card .photo img {
+  mix-blend-mode: multiply;
+}
+.polka-store .product-card h3 {
+  font-weight: 680;
+}
+.polka-store .stock.available {
+  color: #216350;
+}
+.polka-store .product-arrow {
+  display: none;
+}
+
+.store-catalog-heading {
+  border-bottom: 1px solid var(--line);
+  padding-block: 4px 20px;
+  margin-bottom: 24px;
+}
+.store-catalog-heading .page-heading {
+  margin-bottom: 18px;
+}
+.store-catalog-heading .breadcrumb,
+.store-breadcrumb-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.store-catalog h1 {
+  max-width: 25ch;
+  font-size: clamp(2.45rem, 5.2vw, 5rem);
+}
+.store-category-links {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  margin-inline: -4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.store-category-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.store-category-links a:hover {
+  border-color: var(--blue);
+}
+.store-category-links a[aria-current="page"] {
+  color: var(--blue-dark);
+  background: #e4ecfc;
+  border-color: #bccdf1;
+}
+.store-catalog .catalog-layout {
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 42px);
+}
+.store-catalog .filter-sidebar {
+  border-radius: 18px;
+  padding: 20px 16px;
+}
+.store-catalog .catalog-toolbar {
+  min-height: 44px;
+  margin-bottom: 16px;
+}
+.store-catalog .field {
+  border-color: #b9c3d1;
+  border-radius: 10px;
+}
+@media (max-width: 980px) {
+  .store-department {
+    min-height: 132px;
+  }
+  .store-shelf .product-grid {
+    grid-auto-columns: minmax(215px, 35%);
+  }
+}
+@media (max-width: 800px) {
+  .store-catalog .catalog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .store-hero {
+    min-height: 350px;
+  }
+}
+@media (max-width: 620px) {
+  .store-hero {
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 22px;
+  }
+  .store-hero-copy {
+    padding: 24px 24px 16px;
+  }
+  .store-hero h1 {
+    max-width: 12ch;
+    font-size: clamp(2.55rem, 8.5vw, 3.8rem);
+  }
+  .store-hero p {
+    margin: 13px 0 17px;
+  }
+  .store-hero > img {
+    height: clamp(160px, 49vw, 260px);
+    object-position: center;
+  }
+  .store-department-grid {
+    gap: 7px;
+  }
+  .store-department {
+    min-height: 120px;
+    padding: 10px 8px;
+    border-radius: 13px;
+    font-size: 0.9rem;
+  }
+  .store-department > span:first-child {
+    max-width: 100%;
+  }
+  .store-department .photo {
+    width: 84%;
+    inset: auto -13% -5% auto;
+  }
+  .store-department-arrow {
+    width: 30px;
+    height: 30px;
+  }
+  .store-department-arrow svg {
+    width: 15px;
+    height: 15px;
+  }
+  .store-shelf .product-grid {
+    grid-auto-columns: minmax(190px, 72%);
+    gap: 9px;
+  }
+  .store-shelf-heading {
+    gap: 6px;
+  }
+  .store-shelf-controls {
+    gap: 5px;
+  }
+  .store-category-links a {
+    padding-inline: 0.75rem;
+  }
+  .polka-store .product-card .photo {
+    margin: 5px 5px 0;
+  }
+}
+
+.polka-store .gallery .photo {
+  background: #e9edf2;
+}
+.gallery-stage {
+  position: relative;
+}
+.gallery-edge {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  width: clamp(48px, 24%, 145px);
+  padding-inline: clamp(6px, 1.5vw, 18px);
+  border-radius: 12px;
+}
+.gallery-edge--previous {
+  inset-inline-start: 0;
+  justify-content: flex-start;
+}
+.gallery-edge--next {
+  inset-inline-end: 0;
+  justify-content: flex-end;
+}
+.gallery-edge > span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 1px solid #d5deed;
+  border-radius: 50%;
+  color: #203f98;
+  background: #fff;
+  box-shadow: 0 2px 6px #20242c20;
+}
+.gallery-edge:hover > span,
+.gallery-edge:focus-visible > span {
+  color: #fff;
+  background: #294ebb;
+  border-color: #294ebb;
+}
+.gallery-edge:focus-visible {
+  outline-offset: -3px;
+}
+.gallery-photo-number {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: 12px;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border: 1px solid #d5deed;
+  border-radius: 999px;
+  color: #34425c;
+  background: #fff;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}

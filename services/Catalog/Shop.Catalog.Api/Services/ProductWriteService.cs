@@ -14,7 +14,7 @@ namespace Shop.Catalog.Api.Services;
 
 public class ProductWriteService(CatalogDbContext db, ICatalogCache cache) : IProductWtiteService
 {
-    private const int SlugMaxLength = 250;
+    private const int SlugMaxLength = 200;
 
     public async Task<Result<CreatedResponse>> CreateAsync(CreateProductRequest request, CancellationToken ct)
     {
